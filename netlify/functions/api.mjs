@@ -24,7 +24,7 @@ app.use(express.json({ limit: '80kb' }));
 
 const ipKey = r => String(r.headers['x-nf-client-connection-ip'] || String(r.headers['x-forwarded-for'] || '').split(',')[0] || '').trim().replace(/^::ffff:/, '').replace(/[.:]/g, '_');
 const banMsg = b => b.ip ? 'Your IP address is banned.' : b.until === 0 ? 'You are permanently banned.' : 'You are banned until ' + new Date(b.until).toLocaleString() + '.';
-const h = f => (q, s, n) => f(q, s, n).catch(() => s.status(400).json({ error: 'Bad request.' }));
+const h = f => (q, s, n) => f(q, s, n).catch(e => { console.error(e); s.status(400).json({ error: e.message || 'Bad request.' }); });
 const tok = uid => jwt.sign({ uid }, JWT_SECRET, { expiresIn: '30d' });
 async function tooMany(req) { // soft limit: 30 sign-in/sign-up attempts per IP per 15 minutes
   const k = 'rl/' + (ipKey(req) || 'unknown'), r = await J(k), now = Date.now(), live = r && r.exp > now;
