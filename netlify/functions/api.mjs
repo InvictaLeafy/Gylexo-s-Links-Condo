@@ -147,6 +147,7 @@ app.post('/api/w', auth, h(async (req, res) => {
 const sh = serverless(app);
 export const handler = async (event, context) => {
   connectLambda(event);                                   // lets Netlify Blobs work inside this function
-  S = getStore({ name: 'gylexo', consistency: 'strong' });
+S = getStore('gylexo');
+
   return sh(event, context);
 };
